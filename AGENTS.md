@@ -32,6 +32,10 @@ tools/aember-build-helper/         submodule
 
 ## Rules
 
+- Releases: push a `v*` tag; `.github/workflows/release.yml` (aember-build-helper's
+  reusable `release-container.yml`) builds every aember target, signs each
+  `.aember` with the `AEMBER_SIGNING_KEY` secret (the release key aember's
+  boards trust) and publishes `<name>-<arch>.aember`.
 - **Read files only.** The collector must run unprivileged in a container:
   /proc, /sys, `statvfs`, and the heartbeat at
   `/host-logs/aember-status.json` (aember-containerd binds the device's
