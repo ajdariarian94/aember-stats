@@ -84,6 +84,19 @@ TEST(Json, EscapesStringsAndKeepsObjectsOnOneLine) {
   EXPECT_FALSE(JsonObject("{\"truncated\":"));
 }
 
+// Regression: a lone surrogate escape ("\uDDDD") passed the strict check,
+// but nlohmann/json and Qt refuse it, so one such heartbeat made the whole
+// stats line unreadable (found by fuzz_json).
+TEST(Json, SurrogatesMustBePaired) {
+  EXPECT_TRUE(JsonObject(R"({"a":"\ud83d\ude00"})"));   // a pair: U+1F600
+  EXPECT_TRUE(JsonObject(R"({"a":"\u00e9\uFFFD"})"));
+  EXPECT_FALSE(JsonObject(R"({"a":"\uDDDD"})"));         // lone low
+  EXPECT_FALSE(JsonObject(R"({"a":"\ud83d"})"));         // lone high
+  EXPECT_FALSE(JsonObject(R"({"a":"\ud83dx"})"));
+  EXPECT_FALSE(JsonObject(R"({"a":"\ud83d\u0041"})"));  // high, not low
+  EXPECT_FALSE(JsonObject(R"({"a":"\ud83d\"})"));
+}
+
 // Regression: JsonObject() only looked at the braces, so a broken heartbeat
 // went out verbatim, the whole stats line wasn't JSON and aember-monitor
 // dropped the sample (found by fuzz_sample).
