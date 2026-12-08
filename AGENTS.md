@@ -14,7 +14,7 @@ SDKs), `../aember-build-helper` (packs containers; a submodule here).
 The JSON format (`version` 1) is an interface: aember-monitor parses it.
 Change it in both repos together, add fields rather than renaming them, and
 bump `version` for anything incompatible. It is documented in
-`include/aember-stats/collector.h` and README.md.
+`include/aember-stats/collector.h` (README.md has an example).
 
 ## Layout
 

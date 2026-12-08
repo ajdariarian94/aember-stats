@@ -9,6 +9,7 @@
 #include <ctime>
 #include <format>
 #include <fstream>
+#include <optional>
 #include <sstream>
 #include <system_error>
 
@@ -182,6 +183,19 @@ class JsonCheck {
     }
   }
 
+  /// Four hex digits (after "\\u") as a UTF-16 code unit.
+  std::optional<unsigned> Hex4() {
+    if (i_ + 4 > t_.size()) return std::nullopt;
+    unsigned v = 0;
+    for (int k = 0; k < 4; ++k) {
+      const auto c = static_cast<unsigned char>(t_[i_++]);
+      if (!std::isxdigit(c)) return std::nullopt;
+      v = (v << 4U) |
+          static_cast<unsigned>(std::isdigit(c) ? c - '0' : (c | 0x20) - 'a' + 10);
+    }
+    return v;
+  }
+
   bool String() {
     if (!Eat('"')) return false;
     while (i_ < t_.size()) {
@@ -195,10 +209,18 @@ class JsonCheck {
         if (++i_ >= t_.size()) return false;
         const char e = t_[i_++];
         if (e == 'u') {
-          if (i_ + 4 > t_.size()) return false;
-          for (int k = 0; k < 4; ++k) {
-            if (!std::isxdigit(static_cast<unsigned char>(t_[i_++])))
+          // A surrogate must come as a pair (high, then \u low): strict
+          // parsers (nlohmann/json, Qt's) refuse a lone one.
+          const auto unit = Hex4();
+          if (!unit) return false;
+          if (*unit >= 0xDC00 && *unit <= 0xDFFF) return false;
+          if (*unit >= 0xD800 && *unit <= 0xDBFF) {
+            if (i_ + 2 > t_.size() || t_[i_] != '\\' || t_[i_ + 1] != 'u') {
               return false;
+            }
+            i_ += 2;
+            const auto low = Hex4();
+            if (!low || *low < 0xDC00 || *low > 0xDFFF) return false;
           }
         } else if (std::string_view{"\"\\/bfnrt"}.find(e) ==
                    std::string_view::npos) {
