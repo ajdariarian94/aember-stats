@@ -50,8 +50,9 @@ tools/aember-build-helper/         submodule
   or unreadable file leaves its section out (or empty), never an error.
 - The socket server never blocks the sampling loop: non-blocking sends, a
   client that can't take a whole line is dropped.
-- The shared directory: the manifest's LXC pre-start hook creates
-  `/run/aember-stats` on the device and binds it in. aember-monitor's
+- The shared directory: the manifest's `host_dirs` has aember's containerd
+  create `/run/aember-stats` on the device, a bind mount brings it in (no
+  `lxc.hook.*`: aember refuses it in unsigned packages). aember-monitor's
   manifest has the same two lines; keep them in sync.
 - The CLI (`aember-cli/`, called `aember` like in the sibling repos) is
   Python 3.10+ standard library only and is run through `run.py`; never

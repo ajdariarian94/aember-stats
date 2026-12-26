@@ -10,7 +10,7 @@
   "compression": "xz",
   "lxc": [
     "# The socket the monitor reads: /run/aember-stats on the host (aember mounts /run as tmpfs), shared with aember-monitor",
-    "lxc.hook.pre-start = /bin/sh -c \"mkdir -p /run/aember-stats\"",
     "lxc.mount.entry = /run/aember-stats run/aember-stats none bind,create=dir 0 0"
-  ]
+  ],
+  "host_dirs": ["/run/aember-stats"]
 }
